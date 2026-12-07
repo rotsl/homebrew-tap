@@ -30,13 +30,4 @@ tar = "0.4"
 tempfile = "3"
 
 [package.metadata.binstall]
-pkg-fmt = "tgz"
-disabled-strategies = ["quick-install"]
-
-[package.metadata.binstall.overrides.aarch64-apple-darwin]
-pkg-url = "{ repo }/releases/download/v{ version }/nocuda-{ version }-darwin-arm64.tar.gz"
-bin-dir = "nocuda-{ version }-darwin-arm64/bin/{ bin }"
-
-[package.metadata.binstall.overrides.x86_64-unknown-linux-gnu]
-pkg-url = "{ repo }/releases/download/v{ version }/nocuda-{ version }-linux-x86_64.tar.gz"
-bin-dir = "nocuda-{ version }-linux-x86_64/bin/{ bin }"
+disabled-strategies = ["crate-meta-data", "quick-install"]
