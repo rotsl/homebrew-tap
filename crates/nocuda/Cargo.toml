@@ -1,0 +1,33 @@
+[package]
+name = "nocuda"
+version = "0.1.2"
+edition = "2021"
+description = "Binary distribution launcher for the experimental noCUDA compute runtime"
+license = "Apache-2.0"
+repository = "https://github.com/rotsl/homebrew-tap"
+readme = "README.md"
+keywords = ["cuda", "compute", "gpu", "runtime"]
+categories = ["command-line-utilities"]
+
+include = [
+    "src/**",
+    "Cargo.toml",
+    "Cargo.lock",
+    "README.md",
+    "LICENSE",
+    "NOTICE",
+    "THIRD_PARTY_NOTICES.md"
+]
+
+[[bin]]
+name = "nocuda"
+path = "src/main.rs"
+
+[dependencies]
+sha2 = "0.10"
+flate2 = "1"
+tar = "0.4"
+tempfile = "3"
+
+[package.metadata.binstall]
+disabled-strategies = ["crate-meta-data", "quick-install"]

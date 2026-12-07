@@ -1,0 +1,77 @@
+name: Validate noCUDA crates distribution
+
+on:
+  push:
+    branches:
+      - distribution/crates-io
+      - main
+    paths:
+      - 'crates/nocuda/**'
+      - 'scripts/crates/**'
+      - '.github/workflows/validate-crates.yml'
+  pull_request:
+    paths:
+      - 'crates/nocuda/**'
+      - 'scripts/crates/**'
+      - '.github/workflows/validate-crates.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: crates-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate ${{ matrix.platform }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            platform: darwin-arm64
+          - runner: ubuntu-22.04
+            platform: linux-x86_64
+
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c
+        with:
+          python-version: '3.12'
+
+      - name: Install pinned Rust toolchain
+        run: |
+          rustup toolchain install 1.100.1 \
+            --profile minimal \
+            --component rustfmt \
+            --component clippy
+          echo "RUSTUP_TOOLCHAIN=1.100.1" >> "$GITHUB_ENV"
+
+      - name: Verify runner architecture
+        env:
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          case "$PLATFORM" in
+            darwin-arm64)
+              test "$(uname -s)" = Darwin
+              test "$(uname -m)" = arm64
+              ;;
+            linux-x86_64)
+              test "$(uname -s)" = Linux
+              test "$(uname -m)" = x86_64
+              ;;
+            *)
+              exit 1
+              ;;
+          esac
+
+      - name: Validate public distribution
+        run: bash scripts/crates/validate.sh
