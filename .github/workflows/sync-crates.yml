@@ -37,6 +37,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
 
+    outputs:
+      metadata_sha256: ${{ steps.fingerprint.outputs.sha256 }}
+
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
         with:
@@ -73,6 +76,13 @@ jobs:
 
       - name: Check synchronised metadata scope
         run: bash scripts/crates/persist.sh "$GITHUB_SHA" --check
+
+      - name: Establish verified metadata fingerprint
+        id: fingerprint
+        run: |
+          HASH="$(python3 -B scripts/crates/fingerprint.py)"
+          echo "sha256=$HASH" >> "$GITHUB_OUTPUT"
+          echo "VERIFIED METADATA SHA256: $HASH"
 
       - name: Record verification-only disposition
         run: |
@@ -153,21 +163,14 @@ jobs:
       - name: Validate distribution
         run: bash scripts/crates/validate.sh
 
-      - name: Record validated metadata fingerprint
+      - name: Enforce validated metadata fingerprint
+        env:
+          EXPECTED_SHA256: ${{ needs.verify-release.outputs.metadata_sha256 }}
         run: |
-          git diff --binary HEAD -- > "$RUNNER_TEMP/metadata.diff"
+          test -n "$EXPECTED_SHA256"
+          bash scripts/crates/persist.sh "$GITHUB_SHA" --check
+          python3 -B scripts/crates/fingerprint.py "$EXPECTED_SHA256"
 
-          python3 - "$RUNNER_TEMP/metadata.diff" <<'PYHASH'
-          import hashlib
-          import sys
-          from pathlib import Path
-
-          digest = hashlib.sha256(
-              Path(sys.argv[1]).read_bytes()
-          ).hexdigest()
-
-          print("VALIDATED METADATA SHA256:", digest)
-          PYHASH
 
   persist-distribution:
     name: Persist verified public metadata
@@ -207,7 +210,12 @@ jobs:
             --linux-binary "$LINUX_BINARY"
 
       - name: Persist approved metadata only
-        run: bash scripts/crates/persist.sh "$GITHUB_SHA" --commit
+        env:
+          EXPECTED_SHA256: ${{ needs.verify-release.outputs.metadata_sha256 }}
+        run: |
+          test -n "$EXPECTED_SHA256"
+          python3 -B scripts/crates/fingerprint.py "$EXPECTED_SHA256"
+          bash scripts/crates/persist.sh "$GITHUB_SHA" --commit
 
       - name: Record publication disposition
         run: |
