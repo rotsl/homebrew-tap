@@ -78,7 +78,6 @@ feature declares libc. Consult the resolved Cargo.lock and each dependency's
 upstream licence and copyright notices, including transitive dependencies.
 This list is not a complete redistribution licence inventory.
 
-
 ## block 0.1.6 — Notice disposition
 
 - Declared licence: MIT
