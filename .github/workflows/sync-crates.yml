@@ -37,6 +37,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
 
+    outputs:
+      metadata_sha256: ${{ steps.fingerprint.outputs.sha256 }}
+
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
         with:
@@ -71,8 +74,151 @@ jobs:
             --locked --no-deps --format-version 1
           git diff --check
 
+      - name: Check synchronised metadata scope
+        run: bash scripts/crates/persist.sh "$GITHUB_SHA" --check
+
+      - name: Establish verified metadata fingerprint
+        id: fingerprint
+        run: |
+          HASH="$(python3 -B scripts/crates/fingerprint.py)"
+          echo "sha256=$HASH" >> "$GITHUB_OUTPUT"
+          echo "VERIFIED METADATA SHA256: $HASH"
+
       - name: Record verification-only disposition
         run: |
           echo "Release verification: PASS"
+          echo "Registry publication: disabled"
+          echo "Licence approval: not implied"
+
+
+  validate-distribution:
+    name: Validate synchronised ${{ matrix.platform }}
+    needs: verify-release
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            platform: darwin-arm64
+          - runner: ubuntu-22.04
+            platform: linux-x86_64
+
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c
+        with:
+          python-version: '3.12'
+
+      - name: Reproduce verified metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+          MACOS_ARCHIVE: ${{ inputs.macos_archive }}
+          LINUX_ARCHIVE: ${{ inputs.linux_archive }}
+          MACOS_BINARY: ${{ inputs.macos_binary }}
+          LINUX_BINARY: ${{ inputs.linux_binary }}
+        run: |
+          python3 -B scripts/crates/sync.py \
+            --apply \
+            --version "$VERSION" \
+            --macos-archive "$MACOS_ARCHIVE" \
+            --linux-archive "$LINUX_ARCHIVE" \
+            --macos-binary "$MACOS_BINARY" \
+            --linux-binary "$LINUX_BINARY"
+
+          bash scripts/crates/persist.sh "$GITHUB_SHA" --check
+
+      - name: Install pinned Rust toolchain
+        run: |
+          rustup toolchain install 1.100.1 \
+            --profile minimal \
+            --component rustfmt \
+            --component clippy
+
+          echo "RUSTUP_TOOLCHAIN=1.100.1" >> "$GITHUB_ENV"
+
+      - name: Verify runner architecture
+        env:
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          case "$PLATFORM" in
+            darwin-arm64)
+              test "$(uname -s)" = Darwin
+              test "$(uname -m)" = arm64
+              ;;
+            linux-x86_64)
+              test "$(uname -s)" = Linux
+              test "$(uname -m)" = x86_64
+              ;;
+            *) exit 1 ;;
+          esac
+
+      - name: Validate distribution
+        run: bash scripts/crates/validate.sh
+
+      - name: Enforce validated metadata fingerprint
+        env:
+          EXPECTED_SHA256: ${{ needs.verify-release.outputs.metadata_sha256 }}
+        run: |
+          test -n "$EXPECTED_SHA256"
+          bash scripts/crates/persist.sh "$GITHUB_SHA" --check
+          python3 -B scripts/crates/fingerprint.py "$EXPECTED_SHA256"
+
+
+  persist-distribution:
+    name: Persist verified public metadata
+    needs: [verify-release, validate-distribution]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: true
+
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c
+        with:
+          python-version: '3.12'
+
+      - name: Reproduce verified release metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+          MACOS_ARCHIVE: ${{ inputs.macos_archive }}
+          LINUX_ARCHIVE: ${{ inputs.linux_archive }}
+          MACOS_BINARY: ${{ inputs.macos_binary }}
+          LINUX_BINARY: ${{ inputs.linux_binary }}
+        run: |
+          python3 -B scripts/crates/sync.py \
+            --apply \
+            --version "$VERSION" \
+            --macos-archive "$MACOS_ARCHIVE" \
+            --linux-archive "$LINUX_ARCHIVE" \
+            --macos-binary "$MACOS_BINARY" \
+            --linux-binary "$LINUX_BINARY"
+
+      - name: Persist approved metadata only
+        env:
+          EXPECTED_SHA256: ${{ needs.verify-release.outputs.metadata_sha256 }}
+        run: |
+          test -n "$EXPECTED_SHA256"
+          python3 -B scripts/crates/fingerprint.py "$EXPECTED_SHA256"
+          bash scripts/crates/persist.sh "$GITHUB_SHA" --commit
+
+      - name: Record publication disposition
+        run: |
+          echo "Public metadata persistence completed"
           echo "Registry publication: disabled"
           echo "Licence approval: not implied"
