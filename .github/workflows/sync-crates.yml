@@ -56,11 +56,20 @@ jobs:
           LINUX_BINARY: ${{ inputs.linux_binary }}
         run: |
           python3 -B scripts/crates/sync.py \
+            --apply \
             --version "$VERSION" \
             --macos-archive "$MACOS_ARCHIVE" \
             --linux-archive "$LINUX_ARCHIVE" \
             --macos-binary "$MACOS_BINARY" \
             --linux-binary "$LINUX_BINARY"
+
+      - name: Validate synchronised Cargo metadata
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal
+          cargo +1.100.1 metadata \
+            --manifest-path crates/nocuda/Cargo.toml \
+            --locked --no-deps --format-version 1
+          git diff --check
 
       - name: Record verification-only disposition
         run: |

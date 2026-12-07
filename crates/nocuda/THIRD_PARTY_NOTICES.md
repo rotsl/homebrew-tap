@@ -2,7 +2,6 @@
 
 The complete platform-specific licence bundle is preserved in the installed distribution.
 
-
 ## darwin-arm64
 
 <!--
@@ -40,7 +39,6 @@ The Metal build uses metal and objc directly, with block retained as a transitiv
 feature declares libc. Consult the resolved Cargo.lock and each dependency's
 upstream licence and copyright notices, including transitive dependencies.
 This list is not a complete redistribution licence inventory.
-
 
 ## linux-x86_64
 

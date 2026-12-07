@@ -153,6 +153,7 @@ def inspect_archive(path, root, expected_binary):
 def main():
     parser = argparse.ArgumentParser()
 
+    parser.add_argument("--apply", action="store_true")
     parser.add_argument("--version", required=True)
     parser.add_argument("--macos-archive", required=True)
     parser.add_argument("--linux-archive", required=True)
@@ -208,6 +209,9 @@ def main():
             0 < assets[name]["size"] <= MAX_BYTES,
             "Unexpected release asset size",
         )
+
+    verified = {}
+    notices = {}
 
     with tempfile.TemporaryDirectory(prefix="nocuda-sync-") as tmp:
         directory = Path(tmp)
@@ -265,11 +269,37 @@ def main():
                 binary_hash,
             )
 
+            verified[platform] = {
+                "archive_sha256": archive_hash,
+                **result,
+            }
+
+            with tarfile.open(path, "r:gz") as archive:
+                notice_path = (
+                    f"nocuda-{args.version}-{platform}/"
+                    "THIRD_PARTY_NOTICES.md"
+                )
+                stream = archive.extractfile(notice_path)
+                require(stream is not None, "Missing notice")
+                data = stream.read()
+
+                require(
+                    sha256(data) == result["notice_sha256"],
+                    "Notice checksum mismatch",
+                )
+
+                notices[platform] = data.decode("utf-8")
+
             print(json.dumps({
                 "platform": platform,
                 "archive_sha256": archive_hash,
                 **result,
             }, sort_keys=True))
+
+    if args.apply:
+        from update import update_distribution
+
+        update_distribution(args.version, verified, notices)
 
     print("PUBLIC RELEASE ASSETS: VERIFIED")
     print("INTERNAL MANIFESTS: VERIFIED")
