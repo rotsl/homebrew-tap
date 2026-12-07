@@ -77,3 +77,23 @@ The Metal build uses metal and objc directly, with block retained as a transitiv
 feature declares libc. Consult the resolved Cargo.lock and each dependency's
 upstream licence and copyright notices, including transitive dependencies.
 This list is not a complete redistribution licence inventory.
+
+
+## block 0.1.6 — Notice disposition
+
+- Declared licence: MIT
+- Declared author: Steven Sheldon
+- Upstream repository: https://github.com/SSheldon/rust-block
+- Upstream revision: 47178790cfc9d4a8b092051d8b413b78bd31254a
+- Original copyright and permission notice: NO NOTICE FOUND
+- Registry package checksum: Verified
+- Evidence inspection date: 2026-12-07
+
+No standalone copyright or permission notice was located
+during inspection of the published dependency package
+and the identified upstream revision.
+
+The project owner has accepted the documented missing-notice
+exception for distribution. No copyright notice has been
+fabricated, and no waiver of upstream licence obligations
+or independent legal compliance determination is implied.

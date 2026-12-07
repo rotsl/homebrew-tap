@@ -199,3 +199,33 @@ def update_distribution(version, verified, notices):
     print("DEPENDENCY LOCKFILE: PRESERVED")
     print("HOMEBREW FORMULA: VERIFIED")
     print("PUBLIC VERSION SYNCHRONISATION: PASS")
+
+
+# Z13_BLOCK_NOTICE_DISPOSITION
+_original_update_distribution = update_distribution
+
+def update_distribution(version, verified, notices):
+    from pathlib import Path
+
+    path = (
+        Path(__file__).resolve().parents[2]
+        / "crates/nocuda/THIRD_PARTY_NOTICES.md"
+    )
+
+    marker = "## block 0.1.6 — Notice disposition"
+    original = path.read_text()
+
+    suffix = None
+
+    if version == "0.1.2" and marker in original:
+        suffix = marker + original.split(marker, 1)[1]
+
+    _original_update_distribution(version, verified, notices)
+
+    if suffix is not None:
+        current = path.read_text()
+
+        if marker not in current:
+            path.write_text(
+                current.rstrip() + "\n\n" + suffix
+            )

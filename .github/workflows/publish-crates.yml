@@ -123,8 +123,10 @@ jobs:
 
           assert approval["version"] == "0.1.2"
           assert approval["distribution"] == "crates.io"
-          assert approval["licences_reviewed"] is True
-          assert approval["block_notice_resolved"] is True
+          assert approval["licence_evidence_reviewed"] is True
+          assert approval["block_notice_disposition"] == "NO NOTICE FOUND"
+          assert approval["block_notice_exception_accepted"] is True
+          assert approval["legal_compliance_independently_verified"] is False
 
           assert approval["macos_archive"] == (
               "706496b31b7560c4e3f1744eb439d51fd8f154748047ddaf55905c8cc4f70ec3"
