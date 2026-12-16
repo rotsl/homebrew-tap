@@ -3,7 +3,7 @@
 
 cask "markall-rust" do
   version "0.1.0"
-  sha256 "253a30ca5a32b39da2a01f10a318e8b2127e7350076349ed8711a24520f27caf"
+  sha256 "94b4edb53ec6db1d4bbe56509ec625ded33af221c50d9fce76c1cd4cd46acac9"
 
   url "https://github.com/rotsl/MarkAll/releases/download/markall-macos-v#{version}/markall-macos-#{version}-arm64.zip"
   name "MarkAll Rust"
