@@ -279,3 +279,25 @@ The repository provides the distribution infrastructure. It is not the private d
 noCUDA remains experimental. The distribution and installation checks are intended to establish artifact integrity and functionality within the tested scope, not production readiness or complete API compatibility.
 
 **Current public release: v0.1.2 — Developer Preview.**
+
+## MarkAll for Apple silicon
+
+[MarkAll](https://github.com/rotsl/MarkAll/tree/devel/Rust) is a local text editor for M-series Macs running macOS 14 or later. Open a document in Split view or choose **Example** to try a live plot. The Rust engine runs calculations on the CPU. The app sends no telemetry.
+
+### Cargo and crates.io
+
+The Rust package is named `markall-macos`. With Rust 1.85 or later and the Xcode Command Line Tools installed, build the preview directly from the development branch.
+
+```sh
+git -c init.defaultObjectFormat=sha256 clone --single-branch --branch devel --depth 1 https://github.com/rotsl/MarkAll.git
+cargo install --locked --path MarkAll/Rust
+markall-macos --version
+```
+
+Once version 0.1.0 is published on crates.io, install it with `cargo install --locked markall-macos --version 0.1.0`.
+
+### Homebrew
+
+The [app cask](Casks/markall-rust.rb) and [command-line formula](Formula/markall-macos.rb) require the macOS archives from the upcoming `markall-macos-v0.1.0` [MarkAll release](https://github.com/rotsl/MarkAll/releases). Until those files are available, use the Cargo command above.
+
+After release, install the app with `brew install --cask rotsl/tap/markall-rust` or the command-line package with `brew install rotsl/tap/markall-macos`. Both include the same editor.
