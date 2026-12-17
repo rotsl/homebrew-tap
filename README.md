@@ -282,22 +282,61 @@ noCUDA remains experimental. The distribution and installation checks are intend
 
 ## MarkAll for Apple silicon
 
-[MarkAll](https://github.com/rotsl/MarkAll/tree/devel/Rust) is a local text editor for M-series Macs running macOS 14 or later. Open a document in Split view or choose **Example** to try a live plot. The Rust engine runs calculations on the CPU. The app sends no telemetry.
+[MarkAll Rust 0.1.0](https://github.com/rotsl/homebrew-tap/releases/tag/markall-macos-v0.1.0)
+runs on M-series Macs with macOS 14 Sonoma or later. Edit text and preview
+it side by side. Move a slider to update a plot. Calculations run locally
+on the CPU. MarkAll sends no telemetry.
 
-### Cargo and crates.io
+### Install with Homebrew
 
-The Rust package is named `markall-macos`. With Rust 1.85 or later and the Xcode Command Line Tools installed, build the preview directly from the development branch.
+[Install Homebrew](https://brew.sh/) if you need it. Choose the app for
+Finder or the command-line launcher for Terminal. Both open the same editor
+and include the examples.
+
+**Mac app** · [Homebrew cask](Casks/markall-rust.rb)
 
 ```sh
-git -c init.defaultObjectFormat=sha256 clone --single-branch --branch devel --depth 1 https://github.com/rotsl/MarkAll.git
-cargo install --locked --path MarkAll/Rust
-markall-macos --version
+brew install --cask rotsl/tap/markall-rust
+open -a "MarkAll Rust"
 ```
 
-Once version 0.1.0 is published on crates.io, install it with `cargo install --locked markall-macos --version 0.1.0`.
+**Terminal launcher** · [Homebrew formula](Formula/markall-macos.rb)
 
-### Homebrew
+```sh
+brew install rotsl/tap/markall-macos
+markall-macos --version
+markall-macos
+```
 
-The [app cask](Casks/markall-rust.rb) and [command-line formula](Formula/markall-macos.rb) require the macOS archives from the upcoming `markall-macos-v0.1.0` [MarkAll release](https://github.com/rotsl/MarkAll/releases). Until those files are available, use the Cargo command above.
+The prebuilt downloads are ad hoc signed and have no Apple notarization.
+macOS may ask you to review the app on first launch. The
+[release downloads](https://github.com/rotsl/homebrew-tap/releases/tag/markall-macos-v0.1.0)
+include SHA-256 checksums.
 
-After release, install the app with `brew install --cask rotsl/tap/markall-rust` or the command-line package with `brew install rotsl/tap/markall-macos`. Both include the same editor.
+### Install with Cargo
+
+To build [markall-macos 0.1.0 from crates.io](https://crates.io/crates/markall-macos/0.1.0),
+install [Rust and Cargo](https://rustup.rs/) (Rust 1.85 or later) and the
+[Xcode Command Line Tools](https://developer.apple.com/xcode/resources/).
+Choose either Cargo or the Homebrew formula to avoid installing two copies
+of the same command.
+
+```sh
+cargo install --locked markall-macos --version 0.1.0
+markall-macos --version
+markall-macos
+```
+
+### Try the examples
+
+Choose **Example** for a live decay curve. Choose **File → Copy Examples**
+to save an editable workspace. With the Terminal launcher, you can also
+create and open a new example folder from the command line.
+
+```sh
+markall-macos --examples "MarkAll Examples"
+markall-macos "MarkAll Examples"
+```
+
+See the [MarkAll Rust guide](https://crates.io/crates/markall-macos/0.1.0)
+for supported formats and preview features.

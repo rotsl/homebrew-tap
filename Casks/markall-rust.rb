@@ -3,12 +3,12 @@
 
 cask "markall-rust" do
   version "0.1.0"
-  sha256 "94b4edb53ec6db1d4bbe56509ec625ded33af221c50d9fce76c1cd4cd46acac9"
+  sha256 "7c7255b1f04eafab6093feeff87b7482d9c4fd6798015b9a89bf81eb6975804e"
 
-  url "https://github.com/rotsl/MarkAll/releases/download/markall-macos-v#{version}/markall-macos-#{version}-arm64.zip"
+  url "https://github.com/rotsl/homebrew-tap/releases/download/markall-macos-v#{version}/markall-macos-#{version}-arm64.zip"
   name "MarkAll Rust"
   desc "Local split-view editor with live mathematical plots"
-  homepage "https://github.com/rotsl/MarkAll/"
+  homepage "https://crates.io/crates/markall-macos"
 
   depends_on arch: :arm64
   depends_on macos: :sonoma

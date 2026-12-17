@@ -3,10 +3,10 @@
 
 class MarkallMacos < Formula
   desc "Local split-view editor with live mathematical plots"
-  homepage "https://github.com/rotsl/MarkAll"
-  url "https://github.com/rotsl/MarkAll/releases/download/markall-macos-v0.1.0/markall-macos-0.1.0-arm64.tar.gz"
+  homepage "https://crates.io/crates/markall-macos"
+  url "https://github.com/rotsl/homebrew-tap/releases/download/markall-macos-v0.1.0/markall-macos-0.1.0-arm64.tar.gz"
   version "0.1.0"
-  sha256 "e80a390017dfe8d6721a51aa03c71cbfffa8820523578804c02e9f4efaa0fe14"
+  sha256 "45ce89a0d6c8c5702bd4e54dabf4cd1a103cc65aa36fd8581bad2f9546b7dc81"
   license "Apache-2.0"
 
   depends_on arch: :arm64
