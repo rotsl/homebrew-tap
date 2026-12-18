@@ -282,7 +282,7 @@ noCUDA remains experimental. The distribution and installation checks are intend
 
 ## MarkAll for Apple silicon
 
-[MarkAll Rust 0.1.0](https://github.com/rotsl/homebrew-tap/releases/tag/markall-macos-v0.1.0)
+[MarkAll Rust 0.2.0](https://github.com/rotsl/homebrew-tap/releases/tag/markall-macos-v0.2.0)
 runs on M-series Macs with macOS 14 Sonoma or later. Edit text and preview
 it side by side. Move a slider to update a plot. Calculations run locally
 on the CPU. MarkAll sends no telemetry.
@@ -291,7 +291,7 @@ on the CPU. MarkAll sends no telemetry.
 
 [Install Homebrew](https://brew.sh/) if you need it. Choose the app for
 Finder or the command-line launcher for Terminal. Both open the same editor
-and include the examples.
+and include the example workspace with seven worked templates.
 
 **Mac app** · [Homebrew cask](Casks/markall-rust.rb)
 
@@ -310,26 +310,26 @@ markall-macos
 
 The prebuilt downloads are ad hoc signed and have no Apple notarization.
 macOS may ask you to review the app on first launch. The
-[release downloads](https://github.com/rotsl/homebrew-tap/releases/tag/markall-macos-v0.1.0)
+[release downloads](https://github.com/rotsl/homebrew-tap/releases/tag/markall-macos-v0.2.0)
 include SHA-256 checksums.
 
 ### Install with Cargo
 
-To build [markall-macos 0.1.0 from crates.io](https://crates.io/crates/markall-macos/0.1.0),
+To build [markall-macos 0.2.0 from crates.io](https://crates.io/crates/markall-macos/0.2.0),
 install [Rust and Cargo](https://rustup.rs/) (Rust 1.85 or later) and the
 [Xcode Command Line Tools](https://developer.apple.com/xcode/resources/).
 Choose either Cargo or the Homebrew formula to avoid installing two copies
 of the same command.
 
 ```sh
-cargo install --locked markall-macos --version 0.1.0
+cargo install --locked markall-macos --version 0.2.0
 markall-macos --version
 markall-macos
 ```
 
 ### Try the examples
 
-Choose **Example** for a live decay curve. Choose **File → Copy Examples**
+Choose **Example** for a live decay curve. Choose **Copy Examples**
 to save an editable workspace. With the Terminal launcher, you can also
 create and open a new example folder from the command line.
 
@@ -338,5 +338,5 @@ markall-macos --examples "MarkAll Examples"
 markall-macos "MarkAll Examples"
 ```
 
-See the [MarkAll Rust guide](https://crates.io/crates/markall-macos/0.1.0)
+See the [MarkAll Rust guide](https://crates.io/crates/markall-macos/0.2.0)
 for supported formats and preview features.

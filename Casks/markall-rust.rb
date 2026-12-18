@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 
 cask "markall-rust" do
-  version "0.1.0"
-  sha256 "7c7255b1f04eafab6093feeff87b7482d9c4fd6798015b9a89bf81eb6975804e"
+  version "0.2.0"
+  sha256 "a0762a201f9e2dcfee40afea60be53946756944ddb4f6c1f9646ca52d65de003"
 
   url "https://github.com/rotsl/homebrew-tap/releases/download/markall-macos-v#{version}/markall-macos-#{version}-arm64.zip"
   name "MarkAll Rust"
